@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+*.sif
+review-*.out
+review-*.err
+
+# Local configuration and prepared third-party inputs.
+config.yaml
+.env
+inputs/
+runs/
+reviews/
