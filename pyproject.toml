@@ -5,7 +5,12 @@ description = "Headless paper/code reproducibility audits"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
-dependencies = ["typer>=0.27,<1"]
+dependencies = [
+    "pydantic>=2.14,<3",
+    "pymupdf==2.1",
+    "pyyaml>=6,<7",
+    "typer>=0.27,<1",
+]
 
 [build-system]
 requires = ["hatchling"]

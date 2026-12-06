@@ -1,0 +1,27 @@
+# Model IDs use LiteLLM's provider/model format. Credentials and endpoints come
+# from the environment, never from this file.
+audit_model:
+  model_name: openai/deepseek-v4.1-flash
+  model_kwargs: &body
+    max_tokens: 16384
+    timeout: 600
+    num_retries: 0
+  cost_tracking: ignore_errors
+verifier_model:
+  model_name: openai/deepseek-v4.1-flash
+  model_kwargs: *body
+  cost_tracking: ignore_errors
+escalation_model:
+  model_name: openai/deepseek-v4.1-flash
+  model_kwargs: *body
+  cost_tracking: ignore_errors
+limits:
+  step_limit: 200
+  cost_limit: 30
+  wall_time_limit_seconds: 3600
+# Per-command shell timeout. Long checks are backgrounded and blocked on with
+# `python {TOOLS}/wait_for.py`, so this must exceed the wait timeout.
+command_timeout: 1800
+vision: true
+# Independent audit passes per paper (1-8). The verifier folds duplicates.
+audit_arms: 2
