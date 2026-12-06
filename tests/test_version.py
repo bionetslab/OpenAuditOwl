@@ -12,7 +12,13 @@ def test_version_flag():
 
 def test_command_surface():
     names = {command.name or command.callback.__name__ for command in app.registered_commands}
-    assert names == {"prepare", "extract"}
+    assert names == {"prepare", "extract", "submit"}
+
+
+def test_submit_prints_the_marker():
+    result = CliRunner().invoke(app, ["submit"])
+    assert result.exit_code == 0
+    assert result.stdout.strip() == "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
 
 
 def test_extract_rejects_a_report_missing_a_heading(tmp_path, audit_text):

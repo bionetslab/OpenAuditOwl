@@ -80,5 +80,13 @@ def extract(
     typer.echo(f"Wrote {len(payload['findings'])} findings to {output}")
 
 
+@app.command()
+def submit():
+    """Signal that the current phase is finished (prints the submit marker)."""
+    from .environment import SUBMIT_MARKER
+
+    typer.echo(SUBMIT_MARKER)
+
+
 if __name__ == "__main__":
     app()

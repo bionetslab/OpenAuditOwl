@@ -6,6 +6,10 @@ readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
 dependencies = [
+    "mini-swe-agent==2.4.6",
+    # Do not bump without a live call: 1.105+ imports its MCP proxy stack inside
+    # completion(), which needs the `mcp` extra, so every model call fails first.
+    "litellm==1.104.0",
     "pydantic>=2.14,<3",
     "pymupdf==2.1",
     "pyyaml>=6,<7",
@@ -20,7 +24,11 @@ build-backend = "hatchling.build"
 openauditowl = "openauditowl.cli:app"
 
 [dependency-groups]
-dev = ["pytest>=9.2", "ruff>=0.17"]
+dev = ["pytest>=9.2", "pytest-timeout>=2.4", "ruff>=0.17", "jinja2>=3.1,<4"]
+
+[tool.pytest.ini_options]
+# regressions blocking on a lock or a child must fail
+addopts = "--timeout=120"
 
 [tool.ruff]
 line-length = 120
