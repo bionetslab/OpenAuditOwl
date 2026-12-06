@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -194,14 +195,17 @@ def test_agent_commands_never_see_the_runtime_environment(tmp_path, monkeypatch)
     assert "PAGER=cat" in output
 
 
-def test_sandbox_root_separates_papers_that_share_the_container_output(tmp_path):
+def test_sandbox_root_separates_papers_that_share_the_container_output(tmp_path, monkeypatch):
     # Apptainer mounts every run at /outputs, so two papers in one node see the
     # same output path; the sandbox must still be theirs alone.
+    # The conftest fixture sets the root: drop it to exercise the production default.
+    monkeypatch.delenv("REVIEW_AGENT_ROOT")
     first = run_sandbox_root(tmp_path / "paper-a", tmp_path / "outputs")
     second = run_sandbox_root(tmp_path / "paper-b", tmp_path / "outputs")
     again = run_sandbox_root(tmp_path / "paper-a", tmp_path / "outputs")
     assert first != second
     assert first == again
+    assert first.parent == Path(tempfile.gettempdir()) / "openauditowl-agents"
     assert first.name.startswith("paper-a-") and second.name.startswith("paper-b-")
 
 

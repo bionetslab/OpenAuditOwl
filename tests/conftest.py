@@ -9,6 +9,11 @@ import yaml
 from openauditowl.inputs import prepare_inputs
 
 
+@pytest.fixture(autouse=True)
+def _isolated_agent_root(tmp_path, monkeypatch):
+    monkeypatch.setenv("REVIEW_AGENT_ROOT", str(tmp_path / "agents"))
+
+
 @pytest.fixture
 def paper(tmp_path):
     pdf = tmp_path / "source.pdf"

@@ -95,7 +95,10 @@ def extract_report(path: Path, audit_name: str | None = None) -> dict:
     findings, seen = [], set()
     name = audit_name or path.parent.name or path.stem
     for match in matches:
-        raw = yaml.safe_load(match.group(1))
+        try:
+            raw = yaml.safe_load(match.group(1))
+        except yaml.YAMLError as exc:
+            raise ValueError(f"Unreadable finding YAML: {exc}") from exc
         finding = Finding.model_validate(raw).model_dump(exclude_none=True)
         finding.pop("tags", None)
         local_id = finding["id"]
@@ -182,6 +185,11 @@ def validate_report(path: Path) -> None:
     for category in CATEGORIES:
         if not re.search(rf"^##[ \t]+{category}[ \t]*$", text, re.M):
             raise ValueError(f"Missing report heading: ## {category}")
+    sections = [
+        *re.findall(r"^##[ \t]+(.+?)[ \t]*$", text, re.M),
+        *re.findall(r"^\*\*(.+?)\*\*", text, re.M),
+    ]
+    sections = [section.lower() for section in sections]
     for label in (
         "traceability",
         "scoreboard",
@@ -189,7 +197,7 @@ def validate_report(path: Path) -> None:
         "Items that genuinely look fine",
         "Open questions for the authors",
     ):
-        if not re.search(rf"^##[ \t]+{re.escape(label)}[ \t]*$", text, re.I | re.M):
+        if not any(label.lower() in section for section in sections):
             raise ValueError(f"Missing report section: {label}")
 
 

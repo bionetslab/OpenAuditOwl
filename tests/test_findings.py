@@ -353,3 +353,23 @@ def test_validate_report_requires_headings_not_prose(tmp_path, audit_text):
     path.write_text(audit_text.replace("## missing\n", "##\nmissing\n"))
     with pytest.raises(ValueError, match="missing"):
         validate_report(path)
+
+
+def test_validate_report_accepts_numbered_and_annotated_section_headings(tmp_path, audit_text):
+    path = tmp_path / "audit.md"
+    path.write_text(
+        audit_text.replace("## Traceability\n", "## 2. Traceability table (Rule G)\n")
+        .replace("## Top take-aways\n", "## 5. Top take-aways (ranked by severity × confidence)\n")
+        .replace("## Items that genuinely look fine\n", "## 6. Items that genuinely look fine\n")
+    )
+    validate_report(path)
+
+
+def test_validate_report_accepts_bold_closing_section_labels(tmp_path, audit_text):
+    path = tmp_path / "audit.md"
+    path.write_text(
+        audit_text.replace("## Top take-aways\n", "**Top take-aways** (ranked by severity × confidence)\n")
+        .replace("## Items that genuinely look fine\n", "**Items that genuinely look fine**\n")
+        .replace("## Open questions for the authors\n", "**Open questions for the authors**\n")
+    )
+    validate_report(path)
