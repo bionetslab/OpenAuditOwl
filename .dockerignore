@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+dist
+build
+tests
+docs
+hpc
+inputs
+runs
+reviews
+.env
+*.sif
+config.yaml

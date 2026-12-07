@@ -1,0 +1,34 @@
+Bootstrap: docker
+From: python:3.13-slim
+
+%files
+    pyproject.toml /opt/openauditowl/pyproject.toml
+    uv.lock /opt/openauditowl/uv.lock
+    README.md /opt/openauditowl/README.md
+    LICENSE /opt/openauditowl/LICENSE
+    src /opt/openauditowl/src
+    container/install.sh /opt/openauditowl/install.sh
+
+%post
+    bash /opt/openauditowl/install.sh
+
+%environment
+    export PATH="/opt/openauditowl/.venv/bin:/opt/miniforge/bin:$PATH"
+    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONUNBUFFERED=1
+    export PAGER=cat
+    # Writable conda env/package caches on the compute node.
+    export CONDA_PKGS_DIRS=/tmp/conda-pkgs
+    export CONDA_ENVS_PATH=/tmp/conda-envs
+    # Keep loopback off any outbound proxy the job may set.
+    export NO_PROXY="${NO_PROXY:-localhost,127.0.0.1,::1}"
+    export no_proxy="${no_proxy:-${NO_PROXY}}"
+
+%runscript
+    exec /opt/openauditowl/.venv/bin/openauditowl "$@"
+
+%test
+    /opt/openauditowl/.venv/bin/openauditowl --help >/dev/null
+    /opt/openauditowl/.venv/bin/python -c 'from pathlib import Path; import openauditowl, numpy, pandas, scipy, sklearn, matplotlib, Bio; p = Path(openauditowl.__file__).parent / "prompts"; assert {f.name for f in p.glob("*.md")} == {"audit_prompt.md", "findings_schema.md", "union_verifier.md", "verifier_prompt.md"}'
+    /opt/miniforge/bin/conda --version
+    /opt/miniforge/bin/mamba --version
