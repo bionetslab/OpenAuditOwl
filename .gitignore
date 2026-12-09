@@ -9,6 +9,7 @@ build/
 *.sif
 review-*.out
 review-*.err
+batch-*.out
 
 # Local configuration and prepared third-party inputs.
 config.yaml

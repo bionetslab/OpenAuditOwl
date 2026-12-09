@@ -1,0 +1,25 @@
+audit_model:
+  model_name: openai/deepseek-v4.1-flash
+  model_class: openauditowl.models.BudgetedLitellmModel
+  model_kwargs: &body
+    max_tokens: 32768
+    timeout: 2400
+    num_retries: 0
+  cost_tracking: ignore_errors
+verifier_model:
+  model_name: openai/deepseek-v4.1-flash
+  model_class: openauditowl.models.BudgetedLitellmModel
+  model_kwargs: *body
+  cost_tracking: ignore_errors
+escalation_model:
+  model_name: openai/deepseek-v4.1-flash
+  model_class: openauditowl.models.BudgetedLitellmModel
+  model_kwargs: *body
+  cost_tracking: ignore_errors
+limits:
+  step_limit: 600
+  cost_limit: 30
+  wall_time_limit_seconds: 25200
+command_timeout: 1800
+vision: true
+audit_arms: 2
