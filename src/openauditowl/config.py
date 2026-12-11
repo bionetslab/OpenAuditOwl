@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Limits(BaseModel):
@@ -18,13 +18,6 @@ class ModelSettings(BaseModel):
     model_class: str = "litellm"
     model_kwargs: dict[str, Any] = Field(default_factory=dict)
     cost_tracking: Literal["default", "ignore_errors"] = "default"
-
-    @field_validator("model_kwargs")
-    @classmethod
-    def credentials_in_environment(cls, value: dict) -> dict:
-        if {key.lower() for key in value} & {"api_key", "authorization", "headers", "extra_headers"}:
-            raise ValueError("Use environment variables for API credentials, not model_kwargs")
-        return value
 
 
 class ReviewConfig(BaseModel):

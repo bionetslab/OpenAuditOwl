@@ -28,13 +28,6 @@ def test_unknown_top_level_key_is_rejected(tmp_path):
         ReviewConfig.load(write(tmp_path, {"audit_model": model(), "bogus": 1}))
 
 
-@pytest.mark.parametrize("key", ["api_key", "API_KEY", "authorization", "AUTHORIZATION", "Headers"])
-def test_credentials_in_model_kwargs_are_rejected(tmp_path, key):
-    payload = {"audit_model": model(model_kwargs={key: "secret"})}
-    with pytest.raises(ValidationError, match="environment variables"):
-        ReviewConfig.load(write(tmp_path, payload))
-
-
 def test_missing_audit_model_is_rejected(tmp_path):
     with pytest.raises(ValidationError):
         ReviewConfig.load(write(tmp_path, {"limits": {}}))

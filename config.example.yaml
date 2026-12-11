@@ -6,6 +6,9 @@ audit_model:
     max_tokens: 16384
     timeout: 600
     num_retries: 0
+    # some api providers require a stable header (e.g. OpenCode Go):
+    # extra_headers:
+    #   x-opencode-session: "67"
   cost_tracking: ignore_errors
 verifier_model:
   model_name: openai/deepseek-v4.1-flash
