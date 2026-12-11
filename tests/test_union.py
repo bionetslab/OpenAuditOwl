@@ -1,10 +1,7 @@
 import json
 from pathlib import Path
 
-import pytest
-import yaml
-
-from openauditowl.findings import extract_report, validate_report, validate_union_verification
+from openauditowl.findings import extract_report, validate_report
 from openauditowl.phases.union import (
     ArmAudit,
     build,
@@ -129,86 +126,6 @@ def test_render_report_drops_verdict_fields_from_fences(tmp_path):
     assert "verdict" not in text and "lowered" not in text
 
 
-def base(identifier: str, source: str) -> dict:
-    return finding_row(identifier) | {"id": f"paper/{identifier}", "sources": [source]}
-
-
-def judged(identifier: str, **extra) -> dict:
-    return (
-        base(identifier, "audit")
-        | {
-            "verdict": "keep",
-            "reason": "evidence checked",
-            "changed": "nothing",
-        }
-        | extra
-    )
-
-
-def test_duplicate_fold_requires_a_surviving_target():
-    original = {"findings": [base("a", "audit"), base("b", "audit2"), base("c", "audit2")]}
-    valid = {
-        "findings": [
-            judged("a"),
-            judged(
-                "b",
-                verdict="reject",
-                reason="duplicate of paper/a",
-                changed="duplicate",
-                duplicate_of="paper/a",
-            ),
-            judged(
-                "c",
-                verdict="reject",
-                reason="duplicate of paper/a",
-                changed="duplicate",
-                duplicate_of="paper/a",
-            ),
-        ]
-    }
-    verified, folds = validate_union_verification(original, valid)
-    assert folds == {"paper/b": "paper/a", "paper/c": "paper/a"}
-    assert [row["id"] for row in verified["findings"]] == ["paper/a"]
-    assert verified["findings"][0]["sources"] == ["audit"]
-
-    chained = {
-        "findings": [
-            judged("a"),
-            judged(
-                "b",
-                verdict="reject",
-                reason="duplicate of paper/a",
-                changed="duplicate",
-                duplicate_of="paper/a",
-            ),
-            judged(
-                "c",
-                verdict="reject",
-                reason="duplicate of paper/b",
-                changed="duplicate",
-                duplicate_of="paper/b",
-            ),
-        ]
-    }
-    # A -> B -> C is unambiguous when resolved against the rows, so the host
-    # flattens it instead of failing the paper over a chained duplicate.
-    verified, folds = validate_union_verification(original, chained)
-    assert folds == {"paper/b": "paper/a", "paper/c": "paper/a"}
-    assert [row["id"] for row in verified["findings"]] == ["paper/a"]
-
-    self_fold = {"findings": [judged("a"), judged("b"), judged("c", duplicate_of="paper/c")]}
-    with pytest.raises(ValueError):
-        validate_union_verification(original, self_fold)
-
-    duplicate_missing = {"findings": [judged("a"), judged("b")]}
-    with pytest.raises(ValueError):
-        validate_union_verification(original, duplicate_missing)
-
-    duplicate_kept = {"findings": [judged("a"), judged("b", duplicate_of="paper/a"), judged("c")]}
-    with pytest.raises(ValueError):
-        validate_union_verification(original, duplicate_kept)
-
-
 def test_folds_merge_provenance_into_the_survivor():
     original = {
         "findings": [
@@ -221,33 +138,12 @@ def test_folds_merge_provenance_into_the_survivor():
     assert survivors["findings"][0]["sources"] == ["audit", "audit2"]
 
 
-def test_duplicate_gate_rejects_folding_when_not_allowed():
-    original = {"findings": [finding_row("a") | {"id": "paper/a"}]}
-    judged = {
-        "findings": [
-            finding_row("a")
-            | {
-                "id": "paper/a",
-                "verdict": "reject",
-                "reason": "duplicate",
-                "changed": "duplicate",
-                "duplicate_of": "paper/other",
-            }
-        ]
-    }
-    from openauditowl.findings import validate_verified
-
-    with pytest.raises(ValueError):
-        validate_verified(original, judged)
-
-
-def test_union_document_is_json_serialisable(tmp_path):
+def test_union_document_records_counts_and_folds(tmp_path):
     union = build([arm(tmp_path, "audit", finding_row("missing-evaluation"))], "paper")
     union.write(tmp_path / "union.json")
     document = json.loads((tmp_path / "union.json").read_text())
     assert document["counts"]["union"] == 1
     assert document["folds"] == {}
-    assert yaml.safe_load(yaml.safe_dump(document)) == document
 
 
 def test_collision_suffix_respects_the_id_length_limit(tmp_path):

@@ -187,6 +187,7 @@ def test_folds_resolve_local_slugs_and_flatten_chains(finding):
     assert folds == {"paper/a": "paper/c", "paper/b": "paper/c"}
 
     for bad, message in (
+        ({"findings": [fold("a", "paper/a"), fold("b", "c"), keep]}, "loops"),
         ({"findings": [fold("a", "paper/b"), fold("b", "paper/a"), keep]}, "loops"),
         ({"findings": [fold("a", "nowhere"), fold("b", "c"), keep]}, "not a finding"),
     ):
@@ -227,10 +228,6 @@ def test_finding_ids_must_be_kebab_case_slugs(tmp_path, finding, bad_id):
     path.write_text(report(finding | {"id": bad_id}))
     with pytest.raises(ValueError, match="kebab-case slug"):
         extract_report(path)
-
-
-def test_forty_character_finding_id_is_accepted(tmp_path, finding):
-    path = tmp_path / "audit.md"
     path.write_text(report(finding | {"id": "a" * 40}))
     assert len(extract_report(path)["findings"][0]["id_local"]) == 40
 
@@ -308,6 +305,15 @@ def test_fold_row_must_be_a_reject(finding):
     judged = {"findings": [folded, keep(rows["b"])]}
     with pytest.raises(ValueError, match="must be rejected"):
         validate_union_verification({"findings": list(rows.values())}, judged)
+
+    rejected = rows["a"] | {
+        "verdict": "reject",
+        "reason": "duplicate of b",
+        "changed": "duplicate",
+        "duplicate_of": "paper/b",
+    }
+    with pytest.raises(ValueError, match="not allowed"):
+        validate_verified({"findings": list(rows.values())}, {"findings": [rejected, keep(rows["b"])]})
 
 
 def test_host_owned_sources_are_restored_and_forgeries_dropped(finding):

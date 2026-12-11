@@ -1,6 +1,22 @@
 from minisweagent.exceptions import FormatError
 from minisweagent.models.test_models import DeterministicModel, make_output
 
+from openauditowl.config import ModelSettings
+
+SUBMIT = "openauditowl submit"
+
+
+def replay(*commands):
+    return ModelSettings(
+        model_name="fixture",
+        model_class="tests.support.ReplayModel",
+        model_kwargs={"commands": list(commands)},
+    )
+
+
+def write_file(name, contents):
+    return f"python - <<'PY'\nfrom pathlib import Path\nPath({name!r}).write_text({contents!r})\nPY"
+
 
 class ReplayModel(DeterministicModel):
     """Replay real bash actions through mini-swe-agent without paid API requests."""

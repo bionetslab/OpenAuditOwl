@@ -16,7 +16,7 @@ from openauditowl.logging_setup import (
 from openauditowl.pipeline import run_review
 
 from .conftest import audit_report
-from .test_pipeline import SUBMIT, replay, write_file
+from .support import SUBMIT, replay, write_file
 
 LINE = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z "

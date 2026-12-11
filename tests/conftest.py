@@ -1,6 +1,10 @@
 import os
+import sys
+from pathlib import Path
 
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+# The agent calls the installed `openauditowl` and `python`; other tools still come from the caller's PATH.
+os.environ["PATH"] = os.pathsep.join(filter(None, [str(Path(sys.executable).parent), os.environ.get("PATH")]))
 
 import pymupdf
 import pytest
@@ -8,10 +12,19 @@ import yaml
 
 from openauditowl.inputs import prepare_inputs
 
+from .support import queue_commands
+
 
 @pytest.fixture(autouse=True)
 def _isolated_agent_root(tmp_path, monkeypatch):
     monkeypatch.setenv("REVIEW_AGENT_ROOT", str(tmp_path / "agents"))
+
+
+@pytest.fixture(autouse=True)
+def _reset_replay_queue():
+    queue_commands()
+    yield
+    queue_commands()
 
 
 @pytest.fixture

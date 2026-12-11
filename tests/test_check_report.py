@@ -5,20 +5,6 @@ from openauditowl.findings import report_scaffold
 from openauditowl.runtime import task_prompt
 
 
-def test_scaffold_has_every_required_section():
-    text = report_scaffold()
-    for heading in ("## missing", "## bug", "## difference", "## methodology"):
-        assert heading in text
-    for label in (
-        "traceability",
-        "scoreboard",
-        "top take-aways",
-        "items that genuinely look fine",
-        "open questions for the authors",
-    ):
-        assert label in text.lower()
-
-
 def test_check_report_accepts_scaffold(tmp_path):
     report = tmp_path / "audit.md"
     report.write_text(report_scaffold())

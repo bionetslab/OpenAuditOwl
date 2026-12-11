@@ -7,7 +7,8 @@ from openauditowl.config import ModelSettings, ReviewConfig
 from openauditowl.inputs import fingerprint, prepare_inputs
 from openauditowl.pipeline import run_review
 
-SUBMIT = "openauditowl submit"
+from .support import SUBMIT, replay, write_file
+
 CHECK_SCRIPT = '''"""Check the README evidence for missing-evaluation."""
 from pathlib import Path
 text = (Path(__file__).parent.parent / 'code/repo/README.md').read_text()
@@ -20,18 +21,6 @@ print(text)
 RERUN_CHECK = (
     "mkdir -p _verifier_code && cp _audit_code/check_readme.py _verifier_code/ && python _verifier_code/check_readme.py"
 )
-
-
-def replay(*commands):
-    return ModelSettings(
-        model_name="fixture",
-        model_class="tests.support.ReplayModel",
-        model_kwargs={"commands": list(commands)},
-    )
-
-
-def write_file(name, contents):
-    return f"python - <<'PY'\nfrom pathlib import Path\nPath({name!r}).write_text({contents!r})\nPY"
 
 
 VERDICT_COMMAND = """python - <<'PY'

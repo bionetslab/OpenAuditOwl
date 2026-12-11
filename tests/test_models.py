@@ -73,12 +73,14 @@ def test_strip_reasoning_negative_keeps_everything():
     assert strip_reasoning(messages, keep_turns=-1) is messages
 
 
-def test_budgeted_config_defaults_leave_room_for_thinking_and_output():
+def test_budgeted_config_defaults_are_sane():
     config = BudgetedLitellmModelConfig(model_name="openai/qwen3.8-27b")
     assert config.max_model_len == 262144
     assert config.target_prompt_tokens < config.max_model_len
     assert config.safety_margin_tokens > 0
     assert config.min_output_tokens > 0
+    assert config.keep_images >= 1
+    assert config.image_token_cost > 0
 
 
 def test_count_images_counts_parts_across_messages():
@@ -103,12 +105,6 @@ def test_limit_images_keeps_most_recent_and_preserves_structure():
     assert projected[0]["tool_call_id"] == "c1"
     assert projected[0]["content"][0]["text"] == "p1"  # surrounding text preserved
     assert count_images(messages) == 3  # stored history not mutated
-
-
-def test_budgeted_config_defines_image_bounds():
-    config = BudgetedLitellmModelConfig(model_name="openai/qwen3.8-27b")
-    assert config.keep_images >= 1
-    assert config.image_token_cost > 0
 
 
 def test_prepare_messages_for_api_drops_old_images():
@@ -174,35 +170,38 @@ def _three_turns() -> list[dict]:
     ]
 
 
-def test_reasoning_budget_keeps_as_many_as_fit():
-    model = BudgetedLitellmModel(model_name="x", keep_reasoning_turns=-1, reasoning_budget_tokens=1000)
-    model._tokenizer = _CallableTokenizer(500)
+@pytest.mark.parametrize(
+    ("model_kwargs", "tokenizer_n", "kept"),
+    [
+        pytest.param(
+            {"keep_reasoning_turns": -1, "reasoning_budget_tokens": 1000},
+            500,
+            {2: "r2", 4: "r3"},
+            id="budget-keeps-newest-two",
+        ),
+        pytest.param(
+            {"keep_reasoning_turns": -1},
+            10,
+            {0: "r1", 2: "r2", 4: "r3"},
+            id="default-budget-keeps-all",
+        ),
+        pytest.param(
+            {"keep_reasoning_turns": 1},
+            10,
+            {4: "r3"},
+            id="count-cap-keeps-last",
+        ),
+        pytest.param({"keep_reasoning_turns": 0}, None, {}, id="zero-turns-keeps-none"),
+    ],
+)
+def test_reasoning_projection_respects_count_and_budget(model_kwargs, tokenizer_n, kept):
+    model = BudgetedLitellmModel(model_name="x", **model_kwargs)
+    if tokenizer_n is not None:
+        model._tokenizer = _CallableTokenizer(tokenizer_n)
     projected = model._project_reasoning(_three_turns())
-    assert "reasoning_content" not in projected[0]
-    assert projected[2]["reasoning_content"] == "r2"
-    assert projected[4]["reasoning_content"] == "r3"
-
-
-def test_reasoning_budget_default_keeps_all_when_context_allows():
-    model = BudgetedLitellmModel(model_name="x", keep_reasoning_turns=-1)
-    model._tokenizer = _CallableTokenizer(10)
-    projected = model._project_reasoning(_three_turns())
-    assert all("reasoning_content" in projected[i] for i in (0, 2, 4))
-
-
-def test_reasoning_count_cap_still_works():
-    model = BudgetedLitellmModel(model_name="x", keep_reasoning_turns=1)
-    model._tokenizer = _CallableTokenizer(10)
-    projected = model._project_reasoning(_three_turns())
-    assert "reasoning_content" not in projected[0]
-    assert "reasoning_content" not in projected[2]
-    assert projected[4]["reasoning_content"] == "r3"
-
-
-def test_reasoning_turn_zero_strips_all():
-    model = BudgetedLitellmModel(model_name="x", keep_reasoning_turns=0)
-    projected = model._project_reasoning(_three_turns())
-    assert not any("reasoning_content" in message for message in projected)
+    for index, text in kept.items():
+        assert projected[index]["reasoning_content"] == text
+    assert not any("reasoning_content" in message for index, message in enumerate(projected) if index not in kept)
 
 
 def _response(*, content=None, tool_calls=None, reasoning=None):
