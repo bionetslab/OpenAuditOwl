@@ -10,7 +10,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /opt/openauditowl
 
-COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY pyproject.toml uv.lock README.md LICENSE LICENSE-CC-BY-4.0.txt ./
 COPY src ./src
 COPY container/install.sh ./install.sh
 RUN bash ./install.sh

@@ -28,4 +28,10 @@ docker run --rm \
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Code is [MIT](LICENSE). The prompts in `src/openauditowl/prompts/` are [CC BY 4.0](LICENSE-CC-BY-4.0.txt).
+
+`audit_prompt.md`, `verifier_prompt.md` and `findings_schema.md` are adapted from the [AuditOwl prompts](https://github.com/PascalIversen/auditowl-neurips2025) by Iversen, Nasri, Renard and Baum, under CC BY 4.0. We modified them.
+
+The model server definition `hpc/apptainer-dsv41-sm120.def` is adapted from [vLLM-Moet](https://github.com/kacper-daftcode/vLLM-Moet) and stays under [Apache 2.0](LICENSE-APACHE-2.0.txt).
+
+If you use OpenAuditOwl, cite our paper and Iversen et al. (2026). See [CITATION.cff](CITATION.cff).

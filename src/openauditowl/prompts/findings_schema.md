@@ -1,3 +1,12 @@
+<!--
+SPDX-FileCopyrightText: 2026 Pascal Iversen, Ferdous Nasri, Bernhard Y. Renard, Katharina Baum
+SPDX-FileCopyrightText: 2026 Simon Wittmann and the Biomedical Network Science Lab
+SPDX-License-Identifier: CC-BY-4.0
+
+Adapted from auditowl/findings_schema.md in https://github.com/PascalIversen/auditowl-neurips2025
+by Iversen et al. (2026), modified. The loader strips this header.
+-->
+
 # Findings schema — structured output for `audit.md`
 
 Every finding in `audit.md` MUST be expressed as a fenced YAML block with the

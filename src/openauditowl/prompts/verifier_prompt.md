@@ -1,3 +1,12 @@
+<!--
+SPDX-FileCopyrightText: 2026 Pascal Iversen, Ferdous Nasri, Bernhard Y. Renard, Katharina Baum
+SPDX-FileCopyrightText: 2026 Simon Wittmann and the Biomedical Network Science Lab
+SPDX-License-Identifier: CC-BY-4.0
+
+Adapted from auditowl/verifier_prompt.md in https://github.com/PascalIversen/auditowl-neurips2025
+by Iversen et al. (2026), modified. The loader strips this header.
+-->
+
 # VERIFIER 2.0
 
 An LLM already audited this paper and wrote `audit.md` + `findings.json`.

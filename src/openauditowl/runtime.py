@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import shlex
 from pathlib import Path
 
@@ -152,22 +153,30 @@ def render_system(workspace: Path | None = None, *, arms: int = 1) -> str:
     return system
 
 
+HTML_COMMENT = re.compile(r"<!--.*?-->[ \t]*\n?", re.DOTALL)
+
+
+def strip_comments(text: str) -> str:
+    """Drop every HTML comment, so license headers and maintainer notes never reach the agent."""
+    return HTML_COMMENT.sub("", text).lstrip("\n")
+
+
+def read_prompt(name: str) -> str:
+    return strip_comments((TOOLS / "prompts" / name).read_text(encoding="utf-8"))
+
+
 def task_prompt(kind: str, name: str, vision: bool, *, arms: int = 1) -> str:
-    prompt = (TOOLS / "prompts" / ("audit_prompt.md" if kind == "audit" else "verifier_prompt.md")).read_text(
-        encoding="utf-8"
-    )
+    prompt = read_prompt("audit_prompt.md" if kind == "audit" else "verifier_prompt.md")
     prompt = prompt.replace("{TOOLS}", shlex.quote(str(TOOLS))).replace("{AUDIT_NAME}", shlex.quote(name))
     if kind == "audit":
-        prompt += "\n\nFinding schema (authoritative):\n" + (TOOLS / "prompts" / "findings_schema.md").read_text(
-            encoding="utf-8"
-        )
+        prompt += "\n\nFinding schema (authoritative):\n" + read_prompt("findings_schema.md")
         prompt += (
             "\nA report skeleton is provided as `audit_template.md`; copy it to `audit.md` and fill "
             "every section instead of rebuilding the structure. Before submitting, run "
             "`openauditowl check-report audit.md` and fix every reported error.\n"
         )
     if kind == "verify" and arms > 1:
-        prompt += "\n" + (TOOLS / "prompts" / "union_verifier.md").read_text(encoding="utf-8")
+        prompt += "\n" + read_prompt("union_verifier.md")
     if kind == "escalate":
         prompt += """\nESCALATION PASS: findings.json contains ONLY original findings whose first-pass verdict
 was lowered or reject. prior_verdicts.json contains those first-pass judgments. Rejudge independently

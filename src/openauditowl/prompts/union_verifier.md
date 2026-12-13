@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Simon Wittmann and the Biomedical Network Science Lab
+SPDX-License-Identifier: CC-BY-4.0
+-->
+
 # MULTI-ARM VERIFICATION
 
 This review ran **several independent audits of the same paper** with identical

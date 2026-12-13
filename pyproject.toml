@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "Headless paper/code reproducibility audits"
 readme = "README.md"
 requires-python = ">=3.13"
-license = "MIT"
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE", "LICENSE-CC-BY-4.0.txt"]
 dependencies = [
     "mini-swe-agent==2.4.6",
     # Do not bump without a live call: 1.105+ imports its MCP proxy stack inside

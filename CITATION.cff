@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite our paper below, together with the AuditOwl paper it builds on."
+title: "OpenAuditOwl: headless paper/code reproducibility audits"
+type: software
+authors:
+  - family-names: Wittmann
+    given-names: Simon
+    orcid: "https://orcid.org/0009-0006-2291-0736"
+  - family-names: Hartebrodt
+    given-names: Anne
+    orcid: "https://orcid.org/0000-0002-9172-3137"
+  - family-names: Blumenthal
+    given-names: David B.
+    orcid: "https://orcid.org/0000-0001-8651-750X"
+repository-code: "https://github.com/bionetslab/OpenAuditOwl"
+license:
+  - MIT
+  - CC-BY-4.0
+  - Apache-2.0
+preferred-citation:
+  type: article
+  title: "Agentic reproducibility auditing of the complete proceedings of ISMB 2022-2026"
+  status: in-preparation
+  year: 2026
+  authors:
+    - family-names: Wittmann
+      given-names: Simon
+      orcid: "https://orcid.org/0009-0006-2291-0736"
+    - family-names: Hartebrodt
+      given-names: Anne
+      orcid: "https://orcid.org/0000-0002-9172-3137"
+    - family-names: Blumenthal
+      given-names: David B.
+      orcid: "https://orcid.org/0000-0001-8651-750X"
+references:
+  - type: article
+    title: "Evaluating the evidence trace of NeurIPS 2025 contributions with agentic code auditing"
+    authors:
+      - family-names: Iversen
+        given-names: Pascal
+      - family-names: Nasri
+        given-names: Ferdous
+      - family-names: Renard
+        given-names: Bernhard Y.
+      - family-names: Baum
+        given-names: Katharina
+    journal: "Transactions on Machine Learning Research"
+    issn: "2835-8856"
+    year: 2026
+    month: 9
+    url: "https://openreview.net/forum?id=xjCJY8Xxcm"

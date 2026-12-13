@@ -6,6 +6,7 @@ From: python:3.13-slim
     uv.lock /opt/openauditowl/uv.lock
     README.md /opt/openauditowl/README.md
     LICENSE /opt/openauditowl/LICENSE
+    LICENSE-CC-BY-4.0.txt /opt/openauditowl/LICENSE-CC-BY-4.0.txt
     src /opt/openauditowl/src
     container/install.sh /opt/openauditowl/install.sh
 

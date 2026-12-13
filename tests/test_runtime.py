@@ -10,7 +10,9 @@ from openauditowl.runtime import (
     SYSTEM,
     artifacts_for,
     phase_kind,
+    read_prompt,
     render_system,
+    strip_comments,
     task_prompt,
 )
 
@@ -62,8 +64,23 @@ def test_task_prompt_adds_the_union_contract_only_for_multiple_arms():
     assert "candidate_duplicates.json" in union
     assert "duplicate_of" in union
     # The audit prompt embeds the packaged finding schema verbatim.
-    schema = (Path(__file__).parents[1] / "src/openauditowl/prompts/findings_schema.md").read_text(encoding="utf-8")
-    assert schema in task_prompt("audit", "ns", vision=True)
+    assert read_prompt("findings_schema.md") in task_prompt("audit", "ns", vision=True)
+
+
+def test_prompts_carry_a_license_header_the_agent_never_sees():
+    for path in sorted((Path(__file__).parents[1] / "src/openauditowl/prompts").glob("*.md")):
+        raw = path.read_text(encoding="utf-8")
+        assert raw.startswith("<!--\nSPDX-FileCopyrightText:"), path.name
+        assert "SPDX-License-Identifier: CC-BY-4.0" in raw, path.name
+        body = read_prompt(path.name)
+        assert body.startswith("# ") and "SPDX" not in body, path.name
+    for kind in ("audit", "verify", "escalate"):
+        assert "SPDX" not in task_prompt(kind, "ns", vision=True, arms=2)
+
+
+def test_strip_comments_removes_every_comment_and_keeps_the_text():
+    text = "<!--\nheader\n-->\n\n# Title\n\nkeep <!-- inline --> this\n<!-- own line -->\nnext\n<!--a-->x<!--b-->\n"
+    assert strip_comments(text) == "# Title\n\nkeep this\nnext\nx"
 
 
 def test_multi_arm_note_is_added_only_when_arms_run_in_parallel():

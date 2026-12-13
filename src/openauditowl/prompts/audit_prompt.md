@@ -1,3 +1,12 @@
+<!--
+SPDX-FileCopyrightText: 2026 Pascal Iversen, Ferdous Nasri, Bernhard Y. Renard, Katharina Baum
+SPDX-FileCopyrightText: 2026 Simon Wittmann and the Biomedical Network Science Lab
+SPDX-License-Identifier: CC-BY-4.0
+
+Adapted from auditowl/audit_prompt.md in https://github.com/PascalIversen/auditowl-neurips2025
+by Iversen et al. (2026), modified. The loader strips this header.
+-->
+
 # CODE-REPOSITORY AUDIT
 
 You are reviewing the code repository for a scientific publication that uses a

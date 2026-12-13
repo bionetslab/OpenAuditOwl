@@ -1,4 +1,10 @@
-# DeepSeek-V4.1-Flash SM120 serving image for rtxpro6k (port of vllm-moets Dockerfile.sm120-dsv41-nightly)
+# SPDX-FileCopyrightText: 2026 the vLLM-Moet authors
+# SPDX-FileCopyrightText: 2026 Simon Wittmann and the Biomedical Network Science Lab
+# SPDX-License-Identifier: Apache-2.0
+# Adapted from Dockerfile.sm120-dsv41-nightly in https://github.com/kacper-daftcode/vLLM-Moet, modified.
+# Its NOTICE: "vLLM-Moet, Copyright 2026 the vLLM-Moet authors".
+#
+# DeepSeek-V4.1-Flash SM120 serving image for rtxpro6k.
 
 Bootstrap: localimage
 From: base.sif
