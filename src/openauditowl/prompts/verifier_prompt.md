@@ -25,8 +25,8 @@ right there prove the claim?**
   different → **reject**.
 - The bug's code path can't actually run, or its trigger condition can't happen
   → **reject**.
-- A `check_script` is cited → copy it to `_verifier_code/`, run it, save output to
-  `_verifier_code/out/`. Crashes or disagrees with the claim → **reject**.
+- A `check_script` is cited → read its recorded output in `_audit_code/out/`.
+  Crashed or disagrees with the claim → **reject**.
 - Can't verify (missing dep, GPU, paywall, dead link) → **reject** with reason
   `cannot-verify`. Never guess. Count these apart from real rejections.
 - Everything checks out, but it's milder than claimed → **keep, lower the severity.**
@@ -46,7 +46,8 @@ Don't add new findings. Verify what's there.
 ## Stay cheap (budget ~3–5 tool calls per finding)
 - Reuse the audit's recorded results: `_audit_code/out/` is linked into this workspace.
   Copy a check to `_verifier_code/` and re-run it **only** when its inputs changed or its
-  result is contested; otherwise read the recorded output. Do not re-run every audit check.
+  result is contested, and save the output to `_verifier_code/out/`. Otherwise read the
+  recorded output. Do not re-run every audit check.
 
 - Open the cited file **at the cited lines only** (a targeted Read with
   offset/limit, or a grep for the quoted string). Never read a file end-to-end.
