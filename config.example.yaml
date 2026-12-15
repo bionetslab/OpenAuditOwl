@@ -1,5 +1,4 @@
-# Model IDs use LiteLLM's provider/model format. Credentials and endpoints come
-# from the environment, never from this file.
+# Model IDs use LiteLLM's provider/model format.
 audit_model:
   model_name: openai/deepseek-v4.1-flash
   model_kwargs: &body

@@ -26,6 +26,10 @@ docker run --rm \
   openauditowl run --paper /inputs/paper --output /outputs --config /config.yaml
 ```
 
+## Study version
+
+Our ISMB 2022-2026 study ran with an earlier development version of this agent. Find it in [OpenAuditOwl_ISMB2022-2026](https://github.com/bionetslab/OpenAuditOwl_ISMB2022-2026).
+
 ## License
 
 Code is [MIT](LICENSE). The prompts in `src/openauditowl/prompts/` are [CC BY 4.0](LICENSE-CC-BY-4.0.txt).
