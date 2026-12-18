@@ -6,12 +6,6 @@ authors:
   - family-names: Wittmann
     given-names: Simon
     orcid: "https://orcid.org/0009-0006-2291-0736"
-  - family-names: Hartebrodt
-    given-names: Anne
-    orcid: "https://orcid.org/0000-0002-9172-3137"
-  - family-names: Blumenthal
-    given-names: David B.
-    orcid: "https://orcid.org/0000-0001-8651-750X"
 repository-code: "https://github.com/bionetslab/OpenAuditOwl"
 license:
   - MIT
@@ -19,16 +13,49 @@ license:
   - Apache-2.0
 preferred-citation:
   type: article
-  title: "Agentic reproducibility auditing of the complete proceedings of ISMB 2022-2026"
+  title: "Agentic reproducibility auditing of the complete proceedings of ISMB 2022–2026"
   status: in-preparation
   year: 2026
   authors:
     - family-names: Wittmann
       given-names: Simon
       orcid: "https://orcid.org/0009-0006-2291-0736"
+    - family-names: Bernett
+      given-names: Judith
+      orcid: "https://orcid.org/0000-0001-5812-8013"
+    - family-names: Dienesch
+      given-names: Nils
+      orcid: "https://orcid.org/0009-0000-6705-2364"
+    - family-names: Gösche
+      given-names: Erik
+      orcid: "https://orcid.org/0009-0009-7547-3746"
     - family-names: Hartebrodt
       given-names: Anne
       orcid: "https://orcid.org/0000-0002-9172-3137"
+    - family-names: Iversen
+      given-names: Pascal
+      orcid: "https://orcid.org/0009-0000-7362-6715"
+    - family-names: Kraus
+      given-names: Julian
+      orcid: "https://orcid.org/0009-0006-1717-8376"
+    - family-names: Lyu
+      given-names: Yaxin
+      orcid: "https://orcid.org/0000-0003-2857-4914"
+    - family-names: Martini
+      given-names: Paul
+      orcid: "https://orcid.org/0009-0004-8853-7351"
+    - family-names: Möller
+      given-names: Anna
+      orcid: "https://orcid.org/0000-0001-7517-8549"
+    - family-names: Pelz
+      given-names: Konstantin
+      orcid: "https://orcid.org/0009-0003-3891-2005"
+    - family-names: Woller
+      given-names: Fabian
+      orcid: "https://orcid.org/0000-0001-5492-6819"
+    - family-names: Yao
+      given-names: Yuxi
+      orcid: "https://orcid.org/0009-0001-0601-5479"
     - family-names: Blumenthal
       given-names: David B.
       orcid: "https://orcid.org/0000-0001-8651-750X"
