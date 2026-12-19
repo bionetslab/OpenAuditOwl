@@ -2,9 +2,17 @@
 
 Headless paper/code reproducibility audits.
 
-Documentation on how to run this on HPC is [here](./hpc/README.md).
+## Install
 
-## Run it in a Docker Container with LLM API Key
+```bash
+pip install openauditowl
+```
+
+The agent executes shell commands on the machine it runs on. Run audits inside the container below or on a machine you can throw away.
+
+Documentation on how to run this on HPC is [here](https://github.com/bionetslab/OpenAuditOwl/blob/main/hpc/README.md).
+
+## Run it in a Docker container with an LLM API key
 
 ```bash
 # build the docker image
@@ -32,10 +40,10 @@ Our ISMB 2022-2026 study ran with an earlier development version of this agent. 
 
 ## License
 
-Code is [MIT](LICENSE). The prompts in `src/openauditowl/prompts/` are [CC BY 4.0](LICENSE-CC-BY-4.0.txt).
+Code is [MIT](https://github.com/bionetslab/OpenAuditOwl/blob/main/LICENSE). The prompts in `src/openauditowl/prompts/` are [CC BY 4.0](https://github.com/bionetslab/OpenAuditOwl/blob/main/LICENSE-CC-BY-4.0.txt).
 
 `audit_prompt.md`, `verifier_prompt.md` and `findings_schema.md` are adapted from the [AuditOwl prompts](https://github.com/PascalIversen/auditowl-neurips2025) by Iversen, Nasri, Renard and Baum, under CC BY 4.0. We modified them.
 
-The model server definition `hpc/apptainer-dsv41-sm120.def` is adapted from [vLLM-Moet](https://github.com/kacper-daftcode/vLLM-Moet) and stays under [Apache 2.0](LICENSE-APACHE-2.0.txt).
+The model server definition `hpc/apptainer-dsv41-sm120.def` is adapted from [vLLM-Moet](https://github.com/kacper-daftcode/vLLM-Moet) and stays under [Apache 2.0](https://github.com/bionetslab/OpenAuditOwl/blob/main/LICENSE-APACHE-2.0.txt).
 
-If you use OpenAuditOwl, cite our paper and Iversen et al. (2026). See [CITATION.cff](CITATION.cff).
+If you use OpenAuditOwl, cite our paper and Iversen et al. (2026). See [CITATION.cff](https://github.com/bionetslab/OpenAuditOwl/blob/main/CITATION.cff).
