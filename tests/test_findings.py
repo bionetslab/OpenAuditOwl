@@ -12,6 +12,7 @@ from openauditowl.findings import (
     validate_verified,
     write_json,
 )
+from openauditowl.phases.union import merge_provenance
 
 
 @pytest.fixture
@@ -143,6 +144,44 @@ def test_verifier_contract_and_selective_escalation(finding):
     with pytest.raises(ValueError):
         merge_escalation(original, first, {"findings": [kept, restored]})
     assert original == {"findings": [finding, finding | {"id": "other-defect"}]}
+
+
+def test_escalation_keeps_sources_merged_from_folded_duplicates(finding):
+    # The first pass folds the audit2 duplicate into the audit row and merges its sources.
+    # Escalation validates against the union row, which still lists only one arm, so the
+    # merged provenance must come from the first pass.
+    original = {
+        "findings": [
+            finding | {"id": "p/a", "sources": ["audit"]},
+            finding | {"id": "p/b", "sources": ["audit2"]},
+        ]
+    }
+    lowered = original["findings"][0] | {
+        "verdict": "lowered",
+        "reason": "Limited impact",
+        "changed": "severity high to low",
+        "severity": "low",
+    }
+    duplicate = original["findings"][1] | {
+        "verdict": "reject",
+        "reason": "Same defect as p/a",
+        "changed": "rejected",
+        "duplicate_of": "p/a",
+    }
+    payload, folds = validate_union_verification(original, {"findings": [lowered, duplicate]})
+    merge_provenance(payload, folds, original)
+    assert payload["findings"][0]["sources"] == ["audit", "audit2"]
+
+    restored = original["findings"][0] | {
+        "verdict": "keep",
+        "reason": "Headline result affected",
+        "changed": "nothing",
+        "sources": ["forged"],
+    }
+    merged = merge_escalation(original, payload, {"findings": [restored]})
+    [row] = merged["findings"]
+    assert (row["verdict"], row["severity"]) == ("keep", "high")
+    assert row["sources"] == ["audit", "audit2"]
 
 
 def test_reject_preserves_original_and_questions_cannot_be_promoted(finding):

@@ -340,6 +340,14 @@ def merge_escalation(original: dict, first_pass: dict, escalated: dict) -> dict:
     selected = {item["id"] for item in first_pass["findings"] if item["verdict"] != "keep"}
     subset = original | {"findings": [item for item in original["findings"] if item["id"] in selected]}
     checked = validate_verified(subset, escalated)
+    # Host-owned fields come from the first pass, not the union baseline: the first pass
+    # already merged the sources of folded duplicates into each survivor.
+    first_rows = {item["id"]: item for item in first_pass["findings"]}
+    for item in checked["findings"]:
+        for field in HOST_OWNED:
+            item.pop(field, None)
+            if field in first_rows[item["id"]]:
+                item[field] = first_rows[item["id"]][field]
     replacements = {item["id"]: item for item in checked["findings"]}
     return original | {
         "generated_at": now(),
